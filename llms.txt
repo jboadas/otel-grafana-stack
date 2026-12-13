@@ -1,0 +1,35 @@
+# otel-grafana-stack
+
+> FastAPI + OpenTelemetry traces, custom RED metrics and correlated JSON logs through a Collector to Tempo, Prometheus, Loki and Grafana as code. Lab, not production.
+
+## Canonical docs
+
+- [README](https://github.com/jboadas/otel-grafana-stack/blob/main/README.md)
+- [AGENTS.md](https://github.com/jboadas/otel-grafana-stack/blob/main/AGENTS.md)
+- [Service and signal contract](https://github.com/jboadas/otel-grafana-stack/blob/main/docs/contracts.md)
+- [Architecture](https://github.com/jboadas/otel-grafana-stack/blob/main/docs/architecture.md)
+
+## Stack
+
+Python 3.11+, FastAPI, OpenTelemetry SDK/OTLP, Collector, Prometheus, Tempo,
+Loki, Grafana, Docker Compose, pytest, requests, GitHub Actions.
+
+## Contract
+
+- App: `GET /health`, `GET /work?document_id=&retry_count=`, `GET /metrics`.
+- OTLP 4317/4318; Prometheus exporter 8889; Prometheus 9090; Tempo 3200; Loki 3100; Grafana 3000.
+- Metric: `http_server_request_duration_seconds_{count,bucket,sum}`.
+- Logs: JSON with `timestamp`, `level`, `message`, `trace_id`, `span_id`.
+
+## Invariants
+
+- `/health` and `/metrics` are excluded from RED metrics/traces.
+- Collector fans out traces, metrics and logs; do not bypass it.
+- Alerts: error rate > 5%, p95 > 500 ms.
+- Lab only: no HA, retention, multi-tenancy or production claims.
+
+## Non-goals
+
+- No production observability platform, SLO/on-call or alert routing.
+- No application profiling, eBPF, tail sampling or collector scaling.
+- No real customer data or secrets.

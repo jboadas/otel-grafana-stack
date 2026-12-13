@@ -170,3 +170,10 @@ tests/integration/    runs against the Compose stack
 ## License
 
 MIT
+
+## Agent-readable layer
+
+- [AGENTS.md](AGENTS.md) — commands, env vars, invariants.
+- [llms.txt](llms.txt) — compact index for agents.
+- [docs/contracts.md](docs/contracts.md) — HTTP, metric, log and port contract.
+- [docs/architecture.md](docs/architecture.md) — signal flow and limits.
