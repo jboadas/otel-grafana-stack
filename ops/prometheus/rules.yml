@@ -1,0 +1,30 @@
+groups:
+  - name: otel-demo
+    rules:
+      - alert: OtelDemoHighErrorRate
+        expr: |
+          sum(rate(http_server_request_duration_seconds_count{service_name="otel-demo",http_response_status_code=~"5.."}[1m]))
+          /
+          clamp_min(sum(rate(http_server_request_duration_seconds_count{service_name="otel-demo"}[1m])), 0.001)
+          > 0.05
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "otel-demo error rate is above 5%"
+          description: "5xx responses have exceeded 5% of requests for one minute."
+
+      - alert: OtelDemoHighP95Latency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (
+              rate(http_server_request_duration_seconds_bucket{service_name="otel-demo"}[5m])
+            )
+          ) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "otel-demo p95 latency is above 500 ms"
+          description: "The 95th percentile request duration has exceeded 500 ms for two minutes."
